@@ -16,12 +16,14 @@ const pathCache = new Map();
 
 // Precompiled once: quote, comma, LF or CR force CSV quoting.
 const NEEDS_QUOTE = /[",\n\r]/;
+const QUOTE = /"/g;
 
 function csvField(value) {
   if (typeof value !== "string") return value;
+  if (value === "") return value;
 
   if (NEEDS_QUOTE.test(value)) {
-    return '"' + value.replace(/"/g, '""') + '"';
+    return '"' + value.replace(QUOTE, '""') + '"';
   }
 
   return value;
