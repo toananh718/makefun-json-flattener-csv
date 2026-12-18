@@ -1,9 +1,10 @@
+// Nested JSON to dotted CSV: cached path trie, Map columns, exact LF endings.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-const inputName = readdirSync(inputDir).find(name => name.endsWith(".in"));
+const inputName = readdirSync(inputDir).sort().find(name => name.endsWith(".in"));
 const outputName = inputName.slice(0, -3) + ".out";
 
 const input = JSON.parse(readFileSync(join(inputDir, inputName), "utf8"));
@@ -13,15 +14,14 @@ const columns = [];
 const columnIndex = new Map();
 const pathCache = new Map();
 
+// Precompiled once: quote, comma, LF or CR force CSV quoting.
+const NEEDS_QUOTE = /[",\n\r]/;
+
 function csvField(value) {
   if (typeof value !== "string") return value;
 
-  for (let i = 0; i < value.length; i++) {
-    const code = value.charCodeAt(i);
-
-    if (code === 34 || code === 44 || code === 10 || code === 13) {
-      return '"' + value.replace(/"/g, '""') + '"';
-    }
+  if (NEEDS_QUOTE.test(value)) {
+    return '"' + value.replace(/"/g, '""') + '"';
   }
 
   return value;
