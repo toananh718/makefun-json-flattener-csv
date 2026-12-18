@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-const inputName = readdirSync(inputDir).sort().find(name => name.endsWith(".in"));
+const inputName = readdirSync(inputDir).find(name => name.endsWith(".in"));
 const outputName = inputName.slice(0, -3) + ".out";
 
 const input = JSON.parse(readFileSync(join(inputDir, inputName), "utf8"));
@@ -35,10 +35,7 @@ function flattenObject(object, prefix, row) {
     pathCache.set(prefix, children);
   }
 
-  const keys = Object.keys(object);
-
-  for (let i = 0; i < keys.length; i++) {
-    const key = keys[i];
+  for (const key in object) {
     let entry = children.get(key);
 
     if (entry === undefined) {
